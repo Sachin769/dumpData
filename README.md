@@ -49,3 +49,37 @@ Reason behind
 100 userIds → $lookup does same thing 100x = 100x faster with index
 
 
+# Different type of indexing
+
+Single Field
+Compound Field
+MultiKey
+e.g. db.students.insertMany( [
+       {
+          "name": "Andre Robinson",
+          "test_scores": [ 88, 97 ]
+        },
+        {
+          "name": "Wei Zhang",
+          "test_scores": [ 62, 73 ]
+        },
+        {
+          "name": "Jacob Meyer",
+          "test_scores": [ 92, 89 ]
+        }
+    ] )
+
+    db.students.createIndex( { test_scores: 1 } )
+
+    db.students.find(
+       {
+          test_scores: { $elemMatch: { $gt: 90 } }
+       }
+    )
+
+
+WildCard
+GeoSpatial
+Hashed
+
+
