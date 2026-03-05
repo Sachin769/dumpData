@@ -13,8 +13,9 @@ const server = app.listen(3000, async () => {
         await client.connect();
         console.log("database connected succesfully");
         // dbDumpForLookup();
-        const result = await queryBehaviour();
-        console.log("result",JSON.stringify(result.result2));
+        // const result = await lookupQueryBehaviour();
+        const result = await normalQueryIndexingBehaviour();
+        console.log("result",JSON.stringify(result));
     } catch (error) {
         console.log("error", error);
     }
@@ -148,7 +149,7 @@ const dbDumpForLookup = async () => {
     }
 };
 
-const queryBehaviour = async () => {
+const lookupQueryBehaviour = async () => {
     try{
         const dbName = "sample_db";
         const baseCollection = "sample_1_cr";
@@ -171,6 +172,21 @@ const queryBehaviour = async () => {
         ]);
         return {result1,result2 };
     }catch(error){
-        console.log("error in queryBehaviour",error);
+        console.log("error in lookupQueryBehaviour",error);
+    }
+}
+
+const normalQueryIndexingBehaviour = async () => {
+    try{
+        const dbName = "sample_db";
+        const baseCollection = "sample_1_cr";
+        const filter = {};
+        filter.status = "NEW";
+        // filter.amount = {$gt: 1963};
+        const selectedKeys = { projection: { status: 1, amount: 1 } };
+        const result = await client.db(dbName).collection(baseCollection).find(filter,selectedKeys).limit(100).explain("executionStats");
+        return result;
+    }catch(error){
+        console.log("error in normalQueryIndexingBehaviour",error);
     }
 }

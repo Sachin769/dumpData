@@ -83,3 +83,60 @@ GeoSpatial
 Hashed
 
 
+# real-world observation
+
+e.g. 1 Winning Stage;   COLLSCAN (COLLSCAN → filter → return results)
+
+Sequential read of 10M docs
+
+| Metric              | Value          |
+| ------------------- | -------------- |
+| executionTimeMillis | **1307 ms**    |
+| totalDocsExamined   | **10,000,000** |
+| totalKeysExamined   | **0**          |
+| nReturned           | **3,333,185**  |
+
+
+e.g 2 Winning Stage: IXSCAN → FETCH. (db.sample_1_cr.createIndex({status:1, amount:1}))
+MongoDB still uses the index due to the prefix rule.
+
+IXSCAN (scan index keys)
+      ↓
+FETCH (load documents from disk)
+      ↓
+Return results
+
+
+Scan 3.3M index entries
+Fetch 3.3M documents
+
+| Metric              | Value         |
+| ------------------- | ------------- |
+| executionTimeMillis | **3248 ms**   |
+| totalKeysExamined   | **3,333,185** |
+| totalDocsExamined   | **3,333,185** |
+| nReturned           | **3,333,185** |
+
+
+**Why Indexed Query Is Slower**
+Query Return = 3,333,185 / 10,000,000 = 33% (This means 1 out of every 3 documents matches.)
+
+Sequential scan (fast)
+vs
+3.3M random lookups (slow)
+
+**Indexes work best when they filter very few documents.**
+| Query             | Index Benefit       |
+| ----------------- | ------------------- |
+| return 0.01% docs | Huge                |
+| return 1% docs    | Good                |
+| return 30% docs   | Small               |
+| return 80% docs   | Worse than COLLSCAN |
+
+
+
+
+
+
+
+
